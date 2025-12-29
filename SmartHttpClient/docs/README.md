@@ -2,7 +2,7 @@
 
 **SmartHttpClient** is a powerful library for .NET that simplifies working with `HttpClient` by abstracting away repetitive tasks such as managing client instances, handling JSON serialization/deserialization, configuring headers, authentication, timeouts, and endpoint parameters. 
 
-Version **1.0.7** targets **.NET 8 and above, including **.NET 10, and continues to refine API clarity, error handling, and flexibility, giving developers the choice between strongly-typed responses and full access to raw HTTP responses.
+Version **1.0.8** targets **.NET 8 and above, including **.NET 10, and continues to refine API clarity, error handling, and flexibility, giving developers the choice between strongly-typed responses and full access to raw HTTP responses.
 
 With **SmartHttpClient**, developers no longer need to manually handle JSON (it does it automatically for you). The library is flexible and supports both strongly typed (`T`) and non-typed requests.
 
@@ -16,14 +16,16 @@ This version has been upgraded to .NET 10 and includes improvements such as:
 
 ---
 
-## What’s New in v1.0.7
+## What’s New in v1.0.8
 
-This release focuses on clarity, correctness, and flexibility.
+- Added `AddSmartHttpClientServices()` extension method for simplified dependency registration
+- Updated framework support messaging (.NET 8+ including .NET 10)
+- Documentation improvements
 
 ### Updated Framework Support
 SmartHttpClient now officially supports **.NET 8 and above**, including **.NET 10**.
 
-- Targets **.NET 8 (LTS)**, **.NET 9**, and **.NET 10**
+- Targets **.NET 8 (LTS)**, **.NET 9**, and **.NET 10 (LTS)**
 - Fully compatible with the latest .NET runtime and tooling
 - No breaking API changes introduced
 
@@ -65,11 +67,11 @@ SmartHttpClient targets:
 ## **Setup**
 
 ### 1. **Register Services**
-Add the following services in your `Program.cs` file to enable dependency injection for `SmartHttpClient`:
+SmartHttpClient provides a convenient service registration extension to wire up all required dependencies with a single line.
+Add the following services in your `Program.cs` file:
 
 ```csharp
-builder.Services.AddHttpClient();
-builder.Services.AddTransient<IHTTPClientWrapper, HTTPClientWrapper>();
+builder.Services.AddSmartHttpClientServices();
 ```
 ---
 

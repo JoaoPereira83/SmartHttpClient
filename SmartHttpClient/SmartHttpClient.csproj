@@ -9,7 +9,7 @@
 
 	<PropertyGroup>
 		<PackageId>SmartHttpClient</PackageId>
-		<Version>1.0.7</Version>
+		<Version>1.0.8</Version>
 		<Authors>Joao Pereira</Authors>
 		<Description>
 			HTTP Client Service Library for .NET. This utility abstracts HttpClient usage and provides a reusable,
