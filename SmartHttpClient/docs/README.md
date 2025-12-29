@@ -51,14 +51,6 @@ SmartHttpClient now targets net10.0, giving you:
 
 ---
 
-## **Installation**
-Install the package via NuGet:
-
-```bash
-dotnet add package SmartHttpClient --version 1.0.6
-```
-
----
 
 ## **Setup**
 
