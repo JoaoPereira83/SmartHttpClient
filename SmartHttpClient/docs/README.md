@@ -2,7 +2,7 @@
 
 **SmartHttpClient** is a powerful library for .NET that simplifies working with `HttpClient` by abstracting away repetitive tasks such as managing client instances, handling JSON serialization/deserialization, configuring headers, authentication, timeouts, and endpoint parameters. 
 
-Version **1.0.6** targets **.NET 10** and introduces clearer API boundaries, improved error handling, and greater flexibility for developers who need either strongly-typed responses or full access to raw HTTP responses.
+Version **1.0.7** targets **.NET 8 and above, including **.NET 10, and continues to refine API clarity, error handling, and flexibility, giving developers the choice between strongly-typed responses and full access to raw HTTP responses.
 
 With **SmartHttpClient**, developers no longer need to manually handle JSON (it does it automatically for you). The library is flexible and supports both strongly typed (`T`) and non-typed requests.
 
@@ -16,9 +16,19 @@ This version has been upgraded to .NET 10 and includes improvements such as:
 
 ---
 
-## What’s New in v1.0.6
+## What’s New in v1.0.7
 
 This release focuses on clarity, correctness, and flexibility.
+
+### Updated Framework Support
+SmartHttpClient now officially supports **.NET 8 and above**, including **.NET 10**.
+
+- Targets **.NET 8 (LTS)**, **.NET 9**, and **.NET 10**
+- Fully compatible with the latest .NET runtime and tooling
+- No breaking API changes introduced
+
+This ensures SmartHttpClient remains future-proof while providing a stable foundation for modern .NET applications.
+
 
 ### Explicit Raw HTTP Access
 A new method has been introduced to allow consumers to retrieve the raw `HttpResponseMessage` without any automatic handling:
@@ -30,13 +40,13 @@ Task<HttpResponseMessage> SendAsyncRaw(HTTPClientRequest request);;
 
 ---
 
-# What's New in .NET 10 Release
+## Supported Frameworks
 
-## Upgraded to .NET 10
-SmartHttpClient now targets net10.0, giving you:
-- Improved async performance  
-- Latest C# features  
-- Better long-term platform support  
+SmartHttpClient targets:
+- .NET 8 (LTS)
+- .NET 9
+- .Net 10 (LTS)
+
 
 ---
 
