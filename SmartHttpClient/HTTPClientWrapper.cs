@@ -39,12 +39,7 @@ public class HTTPClientWrapper(IHttpClientFactory httpClientFactory) : IHTTPClie
 
             using var requestMessage = BuildRequestMessage(request);
 
-            var response = await httpClient.SendAsync(requestMessage);
-      
-            if(typeof(T) == typeof(HttpResponseMessage))
-            {
-                return (T)(object)response;
-            }
+            var response = await httpClient.SendAsync(requestMessage);  
 
             await HandleErrorsAsync(response);
 
@@ -59,6 +54,28 @@ public class HTTPClientWrapper(IHttpClientFactory httpClientFactory) : IHTTPClie
         {
             throw new Exception(ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Sends an HTTP request using the specified request parameters and returns the raw HTTP response message.
+    /// </summary>
+    /// <remarks>The caller is responsible for disposing the returned <see cref="HttpResponseMessage"/> object. This
+    /// method does not perform any response content processing or error handling beyond what is provided by <see
+    /// cref="HttpClient.SendAsync(HttpRequestMessage)"/>.</remarks>
+    /// <param name="request">The HTTP request parameters, including method, URI, headers, and content, to use when sending the request. Cannot be
+    /// null.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the HTTP response message returned by
+    /// the server.</returns>
+    public async Task<HttpResponseMessage> SendAsyncRaw(HTTPClientRequest request)
+    {
+        using var httpClient = BuildDefaultHeaders(request);
+
+        httpClient.Timeout = GetTimeout(request, httpClient);
+
+        using var requestMessage = BuildRequestMessage(request);
+
+        return await httpClient.SendAsync(requestMessage);
+
     }
 
 
@@ -342,10 +359,43 @@ public class HTTPClientWrapper(IHttpClientFactory httpClientFactory) : IHTTPClie
             RequestUri = BuildEndpointUri(request),
         };
 
+        ApplyHeaders(requestMessage, request);
         AddRequestBody(requestMessage, request);
         AddHttpContent(requestMessage, request);
 
         return requestMessage;
+    }
+
+    /// <summary>
+	/// Adds all headers specified in the HTTPClientRequest to the provided HttpRequestMessage, assigning them as request
+	/// or content headers as appropriate.
+	/// </summary>
+	/// <remarks>Headers are first added to the request headers collection. If a header cannot be added as a request
+	/// header, it is added to the content headers instead. If the request has no content, an empty ByteArrayContent is
+	/// created to allow content headers to be set.</remarks>
+	/// <param name="requestMessage">The HttpRequestMessage to which headers will be applied. Must not be null.</param>
+	/// <param name="request">The HTTPClientRequest containing the headers to add to the request message. Must not be null.</param>
+    private static void ApplyHeaders(HttpRequestMessage requestMessage, HTTPClientRequest request)
+    {
+        if (request.Headers is null || request.Headers.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var header in request.Headers)
+        {
+            // Try request headers first
+            if (!requestMessage.Headers.TryAddWithoutValidation(
+                    header.Key,
+                    header.Value))
+            {
+                // Fallback for content headers
+                requestMessage.Content ??= new ByteArrayContent([]);
+                requestMessage.Content.Headers.TryAddWithoutValidation(
+                    header.Key,
+                    header.Value);
+            }
+        }
     }
 
     /// <summary>
@@ -498,7 +548,7 @@ public class HTTPClientWrapper(IHttpClientFactory httpClientFactory) : IHTTPClie
 
         if (mediaType == MediaTypeNames.Application.Json)
         {
-            var errorDetails = TryParseJsonErrors(responseContent);
+            var errorDetails = ParseErrorMessage(responseContent);
             throw new ApiException(errorDetails, response.StatusCode);
         }
 
@@ -512,52 +562,87 @@ public class HTTPClientWrapper(IHttpClientFactory httpClientFactory) : IHTTPClie
         throw new ApiException(fallbackMessage, response.StatusCode);
     }
 
-    private static string TryParseJsonErrors(string jsonContent)
+    /// <summary>
+    /// Parses an error message from the specified content, extracting human-readable details from a JSON response if
+    /// possible.
+    /// </summary>
+    /// <remarks>If the content is a JSON object or array, all leaf values are extracted and combined into a single
+    /// error message. If the content is not valid JSON, the method returns the raw content. This method is intended to
+    /// provide a user-friendly error message from various types of error responses.</remarks>
+    /// <param name="content">The response content to parse for error details. Can be a JSON string or plain text.</param>
+    /// <returns>A string containing the extracted error message. If the content is valid JSON, returns a concatenation of all leaf
+    /// values; otherwise, returns the original content or a default message if the input is empty.</returns>
+    private static string ParseErrorMessage(string content)
     {
+        if (string.IsNullOrWhiteSpace(content))
+            return "Empty error response.";
+
         try
         {
-            var problems = JsonSerializer.Deserialize<List<Problem>>(jsonContent, BuildSerializerSettings());
-            return problems is not null
-                ? string.Join(Environment.NewLine, problems.Select(p => p.Detail))
-                : "Unknown error in JSON response.";
+            using var document = JsonDocument.Parse(content);
+
+            var messages = new List<string>();
+            ExtractLeafValues(document.RootElement, messages);
+
+            return messages.Count > 0
+                ? string.Join(Environment.NewLine, messages)
+                : content;
         }
         catch (JsonException)
         {
-            return "Invalid JSON error format.";
+            // Not JSON – return raw content
+            return content;
         }
     }
 
-    // ----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Checks if the media type header of the HttpContent is "text/plain".
+    /// Recursively extracts all non-null leaf values from the specified JSON element and adds them to the provided output
+    /// collection.
     /// </summary>
-    /// <param name="httpContent">The HttpContent object.</param>
-    /// <returns>True if the media type is "text/plain", false otherwise.</returns>
-    private static bool IsMediaTypeHeaderValueTextPlain(HttpContent httpContent)
+    /// <remarks>Leaf values include strings, numbers, and boolean values found at the leaves of the JSON structure.
+    /// Null and undefined values are ignored. The method does not clear the output collection before adding
+    /// values.</remarks>
+    /// <param name="element">The JSON element to traverse for extracting leaf values.</param>
+    /// <param name="output">The collection to which extracted leaf values are added. Must not be null.</param>
+    private static void ExtractLeafValues(JsonElement element, IList<string> output)
     {
-        ArgumentNullException.ThrowIfNull(httpContent, nameof(HttpContent));
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in element.EnumerateObject())
+                {
+                    ExtractLeafValues(property.Value, output);
+                }
+                break;
 
-        var mediaType = httpContent.Headers.ContentType;
+            case JsonValueKind.Array:
+                foreach (var item in element.EnumerateArray())
+                {
+                    ExtractLeafValues(item, output);
+                }
+                break;
 
-        return httpContent.Headers.ContentType?.MediaType == MediaTypeNames.Text.Plain;
-    }
+            case JsonValueKind.String:
+                var value = element.GetString();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    output.Add(value);
+                }
+                break;
 
-    // ----------------------------------------------------------------------------------------
+            case JsonValueKind.Number:
+            case JsonValueKind.True:
+            case JsonValueKind.False:
+                output.Add(element.ToString());
+                break;
 
-    /// <summary>
-    /// Checks if the media type header of the HttpContent is "text/html".
-    /// </summary>
-    /// <param name="httpContent">The HttpContent object.</param>
-    /// <returns>True if the media type is "text/html", false otherwise.</returns>
-    private static bool IsMediaTypeHeaderValueTextHtml(HttpContent httpContent)
-    {
-        ArgumentNullException.ThrowIfNull(httpContent, nameof(HttpContent));
-
-        var mediaType = httpContent.Headers.ContentType;
-
-        return httpContent.Headers.ContentType?.MediaType == MediaTypeNames.Text.Html;
-
+            // Ignore null / undefined
+            case JsonValueKind.Null:
+            case JsonValueKind.Undefined:
+            default:
+                break;
+        }
     }
 }
 

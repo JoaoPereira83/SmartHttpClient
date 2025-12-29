@@ -2,7 +2,7 @@
 
 **SmartHttpClient** is a powerful library for .NET that simplifies working with `HttpClient` by abstracting away repetitive tasks such as managing client instances, handling JSON serialization/deserialization, configuring headers, authentication, timeouts, and endpoint parameters. 
 
-Version: 1.0.5 is now fully upgraded to .NET 10 and inludes several important improvements to reability and performance, and developer flexibility.
+Version **1.0.6** targets **.NET 10** and introduces clearer API boundaries, improved error handling, and greater flexibility for developers who need either strongly-typed responses or full access to raw HTTP responses.
 
 With **SmartHttpClient**, developers no longer need to manually handle JSON (it does it automatically for you). The library is flexible and supports both strongly typed (`T`) and non-typed requests.
 
@@ -15,6 +15,21 @@ This version has been upgraded to .NET 10 and includes improvements such as:
 - Cleaner and more reliable internal pipeline 
 
 ---
+
+## What’s New in v1.0.6
+
+This release focuses on clarity, correctness, and flexibility.
+
+### Explicit Raw HTTP Access
+A new method has been introduced to allow consumers to retrieve the raw `HttpResponseMessage` without any automatic handling:
+
+
+```csharp
+Task<HttpResponseMessage> SendAsyncRaw(HTTPClientRequest request);;
+```
+
+---
+
 # What's New in .NET 10 Release
 
 ## Upgraded to .NET 10
@@ -26,12 +41,13 @@ SmartHttpClient now targets net10.0, giving you:
 ---
 
 ## **Features**
-- Simplifies `HttpClient` usage.
-- Automatically serializes and deserializes JSON requests and responses.
-- Supports dependency injection for easy integration.
-- Includes built-in support for authentication (e.g., Bearer tokens).
-- Handles headers, request timeouts, and endpoint parameters effortlessly.
-- Flexible API to support both strongly-typed (`T`) and non-typed calls.
+- Simplifies `HttpClient` usage with a clean, testable API
+- Automatically serializes request bodies and deserializes JSON responses
+- Supports both strongly-typed (`SendAsync<T>`) and raw (`SendAsyncRaw`) HTTP calls
+- Improved, format-agnostic error parsing for clearer diagnostics
+- Built-in support for authentication (e.g. Bearer tokens)
+- Handles headers, timeouts, and endpoint/query parameters consistently
+- Designed for dependency injection and modern .NET applications
 
 ---
 
@@ -292,12 +308,6 @@ public async Task<IEnumerable<Product>> GetProductAsync(ProductRequest productRe
 
 ---
 
-## **Contributing**
-We welcome contributions! Please feel free to:
-- Submit pull requests.
-- Report issues or request features in the [GitHub repository](https://github.com/JoaoPereira83/SmartHttpClient).
-
----
 
 ## **License**
 This project is licensed under the **MIT License**. See the [LICENSE](https://github.com/JoaoPereira83/SmartHttpClient/blob/master/License) file for details.

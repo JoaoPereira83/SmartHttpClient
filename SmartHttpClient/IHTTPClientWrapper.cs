@@ -19,4 +19,12 @@ public interface IHTTPClientWrapper
     /// <param name="request">The HTTP request to send.</param>
     /// <returns>The task representing the asynchronous operation.</returns>
     Task SendAsync(HTTPClientRequest request);
+
+    /// <summary>
+	/// Sends the specified HTTP request asynchronously and returns the raw HTTP response message.
+	/// </summary>
+	/// <param name="request">The HTTP request to send. Must contain all necessary headers, method, and content for the request.</param>
+	/// <returns>A task that represents the asynchronous operation. The task result contains the raw HTTP response message received
+	/// from the server.</returns>
+    Task<HttpResponseMessage> SendAsyncRaw(HTTPClientRequest request);
 }
