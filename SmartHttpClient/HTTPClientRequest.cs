@@ -76,7 +76,7 @@ public class HTTPClientRequest
     public JsonSerializerOptions? JsonSerializerOptions { get; init; }
 
     /// <summary>
-    /// Gets or sets values for "{name}" placeholders in <see cref="BaseUri"/>, like Postman's path variables.
+    /// Gets or sets values for "{name}" placeholders in <see cref="BaseUri"/> (path variables).
     /// Accepts an object (property names, case-insensitive) or a dictionary. Values are URL-escaped and formatted the
     /// same on every machine. When null, the URL is used as-is.
     /// </summary>

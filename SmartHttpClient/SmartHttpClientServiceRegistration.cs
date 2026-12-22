@@ -42,7 +42,7 @@ public static class SmartHttpClientServiceRegistration
     }
 
     /// <summary>
-    /// Registers a named client, like a Postman environment with a base URL, and the SmartHttpClient services.
+    /// Registers a named client with a base URL, and the SmartHttpClient services.
     /// Requests use it by setting <see cref="HTTPClientRequest.ClientName"/> (or
     /// <see cref="SmartHttpClientOptions.DefaultClientName"/>) and can then use relative URLs.
     /// </summary>

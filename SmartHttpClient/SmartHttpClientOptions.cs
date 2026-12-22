@@ -35,7 +35,7 @@ public class SmartHttpClientOptions
     public string? DefaultClientName { get; set; }
 
     /// <summary>
-    /// Gets or sets a hook that runs just before each request is sent, like a Postman pre-request script.
+    /// Gets or sets a hook that runs just before each request is sent, like a pre-request script.
     /// It can read or change the request, e.g. add a correlation ID or a freshly fetched token.
     /// </summary>
     /// <example>

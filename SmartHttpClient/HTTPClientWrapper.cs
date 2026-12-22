@@ -162,7 +162,7 @@ public class HTTPClientWrapper : IHTTPClientWrapper
     // ----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Sends an HTTP request and returns the full outcome, like Postman: status code, headers, raw body,
+    /// Sends an HTTP request and returns the full outcome: status code, headers, raw body,
     /// timing and the body read as <typeparamref name="T"/> when possible.
     /// </summary>
     /// <remarks>Does not throw for non-success status codes (4xx, 5xx) or for bodies that cannot be read as
@@ -177,7 +177,7 @@ public class HTTPClientWrapper : IHTTPClientWrapper
         => SendForResultAsync<T>(request, CancellationToken.None);
 
     /// <summary>
-    /// Sends an HTTP request and returns the full outcome, like Postman: status code, headers, raw body,
+    /// Sends an HTTP request and returns the full outcome: status code, headers, raw body,
     /// timing and the body read as <typeparamref name="T"/> when possible.
     /// </summary>
     /// <remarks>Does not throw for non-success status codes (4xx, 5xx) or for bodies that cannot be read as

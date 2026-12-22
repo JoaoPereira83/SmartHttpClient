@@ -31,8 +31,8 @@ or publishing fails with an authorization error.
 3. Tag the commit with the same version and push the tag:
 
    ```powershell
-   git tag v1.1.1
-   git push origin v1.1.1
+   git tag v1.1.2
+   git push origin v1.1.2
    ```
 
    The **Publish** workflow checks that the tag matches `<Version>`, builds, runs all tests on .NET 8, 9,

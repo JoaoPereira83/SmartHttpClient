@@ -11,7 +11,7 @@ using System.Text.Json;
 namespace SmartHttpClient;
 
 /// <summary>
-/// Builds request bodies other than JSON, like Postman's "x-www-form-urlencoded", "form-data" and "raw" tabs.
+/// Builds request bodies other than JSON: "x-www-form-urlencoded" forms, "multipart/form-data" uploads, text and binary.
 /// Assign the result to <see cref="HTTPClientRequest.HttpContent"/>.
 /// </summary>
 /// <example>
@@ -73,7 +73,7 @@ public static class HttpContentFactory
     }
 
     /// <summary>
-    /// Creates a binary body, like Postman's "binary" tab.
+    /// Creates a binary body.
     /// </summary>
     /// <param name="bytes">The body bytes.</param>
     /// <param name="mediaType">The media type. Defaults to "application/octet-stream".</param>

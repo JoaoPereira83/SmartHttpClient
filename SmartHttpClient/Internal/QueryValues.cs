@@ -24,7 +24,7 @@ internal static class QueryValues
 }
 
 /// <summary>
-/// Fills "{name}" placeholders in a URL, like Postman's path variables.
+/// Fills "{name}" placeholders (path variables) in a URL.
 /// </summary>
 internal static class PathTemplate
 {

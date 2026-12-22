@@ -65,7 +65,7 @@ public interface IHTTPClientWrapper
         => SendAsyncRaw(request);
 
     /// <summary>
-    /// Sends an HTTP request and returns the full outcome, like Postman: status code, headers, raw body,
+    /// Sends an HTTP request and returns the full outcome: status code, headers, raw body,
     /// timing and the body read as <typeparamref name="T"/> when possible.
     /// Does not throw for non-success status codes or for bodies that cannot be read as <typeparamref name="T"/>.
     /// </summary>
@@ -76,7 +76,7 @@ public interface IHTTPClientWrapper
         => SendForResultAsync<T>(request, CancellationToken.None);
 
     /// <summary>
-    /// Sends an HTTP request and returns the full outcome, like Postman: status code, headers, raw body,
+    /// Sends an HTTP request and returns the full outcome: status code, headers, raw body,
     /// timing and the body read as <typeparamref name="T"/> when possible.
     /// Does not throw for non-success status codes or for bodies that cannot be read as <typeparamref name="T"/>.
     /// </summary>

@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace SmartHttpClient.Models;
 
 /// <summary>
-/// The full outcome of an HTTP call, similar to Postman's response panel: status, headers, raw body,
+/// The full outcome of an HTTP call: status, headers, raw body,
 /// timing and, when possible, the body deserialized as <typeparamref name="T"/>.
 /// Returned by <see cref="IHTTPClientWrapper.SendForResultAsync{T}(HTTPClientRequest)"/>, which does not throw
 /// for non-success status codes or for bodies that cannot be deserialized.
@@ -83,7 +83,7 @@ public class HttpResult<T>
     public string? ContentType { get; init; }
 
     /// <summary>
-    /// Gets the size of the response body in bytes, like Postman's "Size" (body only, not headers).
+    /// Gets the size of the response body in bytes (body only, not headers).
     /// </summary>
     public long? ContentLength { get; init; }
 

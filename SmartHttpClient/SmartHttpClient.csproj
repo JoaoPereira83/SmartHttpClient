@@ -9,18 +9,21 @@
 
 	<PropertyGroup>
 		<PackageId>SmartHttpClient</PackageId>
-		<Version>1.1.1</Version>
+		<Version>1.1.2</Version>
 		<Authors>Joao Pereira</Authors>
-		<Description>Postman-style HTTP client for .NET: typed JSON or full responses (status, headers, body, timing) that never throw, streaming for AI services (Server-Sent Events, NDJSON), retries, path variables, file uploads, compression and HTTP/2, Blazor WebAssembly and Native AOT support, and a fake client for unit tests.</Description>
-		<PackageTags>HttpClient;REST;API;JSON;HttpClientWrapper;HTTP;Postman;SSE;ServerSentEvents;streaming;AI;OpenAI;Blazor;AOT;retry</PackageTags>
+		<Description>HTTP client for .NET: typed JSON or full responses (status, headers, body, timing) that never throw, streaming for AI services (Server-Sent Events, NDJSON), retries, path variables, file uploads, compression and HTTP/2, Blazor WebAssembly and Native AOT support, and a fake client for unit tests.</Description>
+		<PackageTags>HttpClient;REST;API;JSON;HttpClientWrapper;HTTP;SSE;ServerSentEvents;streaming;AI;OpenAI;Blazor;AOT;retry</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/JoaoPereira83/SmartHttpClient</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/JoaoPereira83/SmartHttpClient</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageReleaseNotes>1.1.1
+		<PackageReleaseNotes>1.1.2
+- Documentation and package description wording updates only. No code or behaviour changes.
+
+1.1.1
 - Added .NET 11 target (net8.0, net9.0, net10.0 and net11.0 supported).
-- Added SendForResultAsync&lt;T&gt;: Postman-style HttpResult&lt;T&gt; with status, headers, raw body, timing and typed data; never throws for 4xx/5xx or unreadable bodies.
+- Added SendForResultAsync&lt;T&gt;: HttpResult&lt;T&gt; with status, headers, raw body, timing and typed data; never throws for 4xx/5xx or unreadable bodies.
 - Added opt-in JSON settings: globally via AddSmartHttpClientServices(options => ...) or per request.
 - Added opt-in API key placement in a custom header or the query string.
 - Added HttpContentFactory for form-urlencoded, multipart/form-data file uploads, text and binary bodies.
@@ -82,7 +85,7 @@
 	     Bump PackageValidationBaselineVersion after each release. -->
 	<PropertyGroup>
 		<EnablePackageValidation>true</EnablePackageValidation>
-		<PackageValidationBaselineVersion>1.0.8</PackageValidationBaselineVersion>
+		<PackageValidationBaselineVersion>1.1.1</PackageValidationBaselineVersion>
 	</PropertyGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">

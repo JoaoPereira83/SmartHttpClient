@@ -2,7 +2,7 @@
 
 **SmartHttpClient** is a powerful library for .NET that simplifies working with `HttpClient` by abstracting away repetitive tasks such as managing client instances, handling JSON serialization/deserialization, configuring headers, authentication, timeouts, and endpoint parameters. 
 
-Version **1.1.1** targets **.NET 8, 9, 10 and 11**. It works like Postman in C#: send a request, and get back typed data or the full response (status, headers, body, timing), with streaming for AI services, retries, file uploads and a fake for unit tests.
+Version **1.1.2** targets **.NET 8, 9, 10 and 11**. Send a request from C# and get back typed data or the full response (status, headers, body, timing), with streaming for AI services, retries, file uploads and a fake for unit tests.
 
 With **SmartHttpClient**, developers no longer need to manually handle JSON (it does it automatically for you). The library is flexible and supports both strongly typed (`T`) and non-typed requests.
 
@@ -12,11 +12,15 @@ dotnet add package SmartHttpClient
 
 ---
 
+## What’s New in v1.1.2
+
+Documentation and package description wording updates only. No code or behaviour changes from 1.1.1.
+
 ## What’s New in v1.1.1
 
 No breaking changes: code written against 1.0.8 compiles and runs unchanged.
 
-- **Postman-style results with `SendForResultAsync<T>()`.** Returns status code, headers, raw body, timing and your typed data, and never throws for 4xx/5xx responses or for bodies that are not the type you asked for:
+- **Full response results with `SendForResultAsync<T>()`.** Returns status code, headers, raw body, timing and your typed data, and never throws for 4xx/5xx responses or for bodies that are not the type you asked for:
   ```csharp
   var result = await _httpClientWrapper.SendForResultAsync<Person>(request);
 
@@ -67,7 +71,7 @@ No breaking changes: code written against 1.0.8 compiles and runs unchanged.
   // Or for one request only:
   var request = new HTTPClientRequest { ..., JsonSerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web) };
   ```
-- **API key in a header or the query string (opt-in).** Like Postman's "Add to: Header / Query Params". Without these settings the key is still sent as `Authorization: ApiKey {key}`:
+- **API key in a header or the query string (opt-in).** Without these settings the key is still sent as `Authorization: ApiKey {key}`:
   ```csharp
   Authenticator = new Authenticator
   {
@@ -78,7 +82,7 @@ No breaking changes: code written against 1.0.8 compiles and runs unchanged.
   }
   ```
   The key is hidden (`***`) in `HttpResult.RequestHeaders` and `HttpResult.RequestUri`.
-- **Form, file upload, text and binary bodies** with `HttpContentFactory`, like Postman's body tabs:
+- **Form, file upload, text and binary bodies** with `HttpContentFactory`:
   ```csharp
   // form-data with files
   HttpContent = HttpContentFactory.Multipart()
@@ -134,7 +138,7 @@ No breaking changes: code written against 1.0.8 compiles and runs unchanged.
   ```
 - **HTTP/2 and HTTP/3.** Set `options.HttpVersion = HttpVersion.Version20` (or `Version30`) to send many requests over one connection at the same time instead of queueing them. If the server or platform doesn't support it, the request falls back to HTTP/1.1, so it is safe to turn on.
 - **Less work per request.** `SendForResultAsync` now reads JSON straight from the response bytes and only builds `RawContent` text if you read it. Request bodies are serialized straight to bytes. Measured on a 1,000-item response, both use 28% less memory.
-- **Named clients, base URLs and path variables (like Postman environments).** Register a client once, then use relative URLs with `{placeholders}`:
+- **Named clients, base URLs and path variables.** Register a client once, then use relative URLs with `{placeholders}`:
   ```csharp
   builder.Services.AddSmartHttpClient("github", client =>
   {
@@ -157,7 +161,7 @@ No breaking changes: code written against 1.0.8 compiles and runs unchanged.
       .AddStandardResilienceHandler();
   ```
   For slow APIs, `.AddStandardHedgingHandler()` sends a second copy of a slow request and uses whichever answers first.
-- **Request and response hooks (like Postman scripts).** Run code before every request or after every response, e.g. to add a correlation ID or log failures in one place:
+- **Request and response hooks.** Run code before every request or after every response, e.g. to add a correlation ID or log failures in one place:
   ```csharp
   builder.Services.AddSmartHttpClientServices(options =>
   {
@@ -282,7 +286,7 @@ SmartHttpClient targets:
 ## **Features**
 - Simplifies `HttpClient` usage with a clean, testable API
 - Automatically serializes request bodies and deserializes JSON responses
-- Strongly-typed (`SendAsync<T>`), Postman-style full results (`SendForResultAsync<T>`) and raw (`SendAsyncRaw`) calls
+- Strongly-typed (`SendAsync<T>`), full results with status, headers and timing (`SendForResultAsync<T>`) and raw (`SendAsyncRaw`) calls
 - Streaming: Server-Sent Events for AI services (`SendForEventsAsync<T>`), JSON lists item by item (`SendForItemsAsync<T>`) and large downloads (`SendForStreamAsync`)
 - Readable error messages, including `application/problem+json`, plus rate-limit and Retry-After details
 - Authentication (Basic, Bearer, API key in a header or query string)
