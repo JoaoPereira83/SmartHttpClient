@@ -5,9 +5,13 @@
 /// </summary>
 public enum AuthenticationMethod
 {
-    None, // No authentication
-    Basic, // Example for Basic authentication
-    Bearer, // Example for Bearer token authentication
-    ApiKey // Example for API Key authentication
+    /// <summary>No authentication.</summary>
+    None,
+    /// <summary>HTTP Basic authentication using Username and Password.</summary>
+    Basic,
+    /// <summary>Bearer token authentication using AccessToken.</summary>
+    Bearer,
+    /// <summary>API key sent in the Authorization header with the "ApiKey" scheme.</summary>
+    ApiKey
 
 }

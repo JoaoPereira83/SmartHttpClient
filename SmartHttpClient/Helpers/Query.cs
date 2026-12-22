@@ -5,6 +5,9 @@ using System.Text.Encodings.Web;
 
 namespace SmartHttpClient.Helpers;
 
+/// <summary>
+/// Helpers for building and parsing URL query strings.
+/// </summary>
 public static class Query
 {
     /// <summary>

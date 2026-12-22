@@ -1,0 +1,127 @@
+# Builds and tests every push and pull request.
+# Pushing a version tag (e.g. v1.1.1) also publishes the package to NuGet, so every
+# published version is built from a commit that exists on GitHub.
+#
+# One-time setup: add a repository secret named NUGET_API_KEY
+# (GitHub repo > Settings > Secrets and variables > Actions > New repository secret).
+
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install .NET 8, 9, 10 and 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+
+      - name: Check tag matches project version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          project_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' SmartHttpClient/SmartHttpClient.csproj)
+          echo "Tag version:     $tag_version"
+          echo "Project version: $project_version"
+          if [ "$tag_version" != "$project_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match <Version>$project_version</Version> in SmartHttpClient.csproj"
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore SmartHttpClient.sln
+
+      # Package validation runs as part of the build and fails it if the public API
+      # breaks compared with PackageValidationBaselineVersion.
+      - name: Build
+        run: dotnet build SmartHttpClient.sln --configuration Release --no-restore
+
+      - name: Test (net8.0, net9.0, net10.0, net11.0)
+        run: dotnet test SmartHttpClient.sln --configuration Release --no-build --logger "trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+
+      - name: Pack
+        run: dotnet pack SmartHttpClient/SmartHttpClient.csproj --configuration Release --no-build --output artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+
+  # Proves the library works in Native AOT apps (and so in trimmed apps such as Blazor WebAssembly):
+  # publishes samples/AotSmokeTest with Native AOT, failing on any trim or AOT warning, then runs it.
+  aot:
+    name: Native AOT smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Native AOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Publish with Native AOT (warnings are errors)
+        run: dotnet publish samples/AotSmokeTest/AotSmokeTest.csproj --configuration Release --runtime linux-x64 -warnaserror --output aot
+
+      - name: Run
+        run: ./aot/AotSmokeTest
+
+  publish:
+    name: Publish to NuGet
+    needs: [ build, aot ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # The .snupkg symbols package next to the .nupkg is pushed automatically.
+      - name: Push to nuget.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

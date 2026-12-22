@@ -2,6 +2,9 @@
 
 namespace SmartHttpClient.Helpers;
 
+/// <summary>
+/// Helpers for Base64 encoding and decoding of UTF-8 text.
+/// </summary>
 public static class EncodeAndDecodeBase64
 {
     /// <summary>

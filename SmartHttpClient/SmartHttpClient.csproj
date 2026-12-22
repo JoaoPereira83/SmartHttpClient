@@ -9,44 +9,100 @@
 
 	<PropertyGroup>
 		<PackageId>SmartHttpClient</PackageId>
-		<Version>1.0.8</Version>
+		<Version>1.1.1</Version>
 		<Authors>Joao Pereira</Authors>
-		<Description>
-			HTTP Client Service Library for .NET. This utility abstracts HttpClient usage and provides a reusable,
-			configurable, and extendable way to interact with external APIs or HTTP services.
-		</Description>
-		<PackageTags>HttpClient;REST;API;JSON;HttpClientWrapper;HTTP</PackageTags>
+		<Description>Postman-style HTTP client for .NET: typed JSON or full responses (status, headers, body, timing) that never throw, streaming for AI services (Server-Sent Events, NDJSON), retries, path variables, file uploads, compression and HTTP/2, Blazor WebAssembly and Native AOT support, and a fake client for unit tests.</Description>
+		<PackageTags>HttpClient;REST;API;JSON;HttpClientWrapper;HTTP;Postman;SSE;ServerSentEvents;streaming;AI;OpenAI;Blazor;AOT;retry</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<ProjectUrl>https://www.nuget.org/packages/SmartHttpClient</ProjectUrl>
+		<PackageProjectUrl>https://github.com/JoaoPereira83/SmartHttpClient</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/JoaoPereira83/SmartHttpClient</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageReleaseNotes>1.1.1
+- Added .NET 11 target (net8.0, net9.0, net10.0 and net11.0 supported).
+- Added SendForResultAsync&lt;T&gt;: Postman-style HttpResult&lt;T&gt; with status, headers, raw body, timing and typed data; never throws for 4xx/5xx or unreadable bodies.
+- Added opt-in JSON settings: globally via AddSmartHttpClientServices(options => ...) or per request.
+- Added opt-in API key placement in a custom header or the query string.
+- Added HttpContentFactory for form-urlencoded, multipart/form-data file uploads, text and binary bodies.
+- Added named clients (AddSmartHttpClient, ClientName, DefaultClientName) with base URLs and relative request URLs; works with AddStandardResilienceHandler for retries.
+- Added PathParameters for {placeholder} path variables.
+- Added OnSendingRequest and OnResponseReceived hooks.
+- Added SendForStreamAsync and HttpStreamResult for streaming large downloads.
+- Marked AOT-compatible: works in Blazor WebAssembly, trimmed and Native AOT apps with a source-generated JsonSerializerContext.
+- Added SmartHttpClient.Testing.FakeHttpClientWrapper for unit tests without a server.
+- Added SendForEventsAsync&lt;T&gt; for Server-Sent Events, the streaming format used by AI services (OpenAI, Anthropic, Gemini).
+- Added SendForItemsAsync&lt;T&gt; to stream JSON arrays and newline-delimited JSON item by item.
+- Added RetryAfter, RateLimitRemaining and RateLimitLimit to HttpResult&lt;T&gt;, and RetryAfter to ApiException.
+- Added opt-in EnableCompression (gzip, deflate, Brotli) and HttpVersion (HTTP/2, HTTP/3) settings.
+- SendForResultAsync reads JSON straight from the response bytes, and request bodies are serialized straight to bytes (28% less memory).
+- HttpResult&lt;T&gt; reports the response size (ContentLength).
+- HttpResult&lt;T&gt; shows the request that was sent (method, URL, headers; credentials hidden).
+- EndpointParams accepts dictionaries (previously threw).
+- Added opt-in QueryStringFormat.Invariant for culture-independent query strings.
+- Added CancellationToken overloads for SendAsync, SendAsync&lt;T&gt; and SendAsyncRaw.
+- ApiException and HttpTimeoutException now reach the caller (previously wrapped in a plain Exception).
+- HttpTimeoutException is now thrown on timeout.
+- Custom headers are sent once (previously twice); content headers such as Content-Type now work.
+- JSON media types such as application/problem+json are now deserialized and parsed for errors.
+- A request using HttpContent can now be sent more than once (previously threw ObjectDisposedException on the second send).
+- Added ApiException.ResponseContent with the raw error body.
+- Responses are disposed after use; serializer options are cached.
+- XML documentation and symbols are now included in the package.</PackageReleaseNotes>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	</PropertyGroup>
-
 
 	<PropertyGroup>
 		<CopyrightStartYear>2024</CopyrightStartYear>
 		<CopyrightYear>$([System.DateTime]::UtcNow.Year)</CopyrightYear>
-		<Copyright>
-			Copyright © $(CopyrightStartYear)-$(CopyrightYear) Joao Pereira
-		</Copyright>
+		<Copyright>Copyright © $(CopyrightStartYear)-$(CopyrightYear) Joao Pereira</Copyright>
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<!-- net9.0 is out of support but kept so existing net9.0 consumers see no change. -->
+		<CheckEolTargetFramework>false</CheckEolTargetFramework>
+		<!-- Turns on the trimming and Native AOT analyzers so unsafe code is reported at build time
+		     (needed for Blazor WebAssembly and Native AOT apps). -->
+		<IsAotCompatible>true</IsAotCompatible>
 	</PropertyGroup>
 
-	<ItemGroup>
+	<!-- Ship XML docs (IntelliSense), symbols and Source Link so users can debug into the library. -->
+	<PropertyGroup>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<ContinuousIntegrationBuild Condition="'$(CI)' == 'true' Or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<!-- Fails the build if the public API breaks compared with the version already on NuGet.
+	     Bump PackageValidationBaselineVersion after each release. -->
+	<PropertyGroup>
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>1.0.8</PackageValidationBaselineVersion>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">
 		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.1" />
-		<None Include="docs\README.md" />
+	</ItemGroup>
+
+	<!-- Server-Sent Events parser: part of .NET 10 and later, a small dependency-free package before that. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'">
+		<PackageReference Include="System.Net.ServerSentEvents" Version="10.0.16" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Update="docs\README.md">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
+		<None Include="docs\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="SmartHttpClient.Tests" />
 	</ItemGroup>
 </Project>
