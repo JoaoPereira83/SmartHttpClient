@@ -1,0 +1,55 @@
+# Publishes SmartHttpClient to nuget.org when a version tag is pushed:
+#
+#   git tag v1.1.1
+#   git push origin v1.1.1
+#
+# Uses NuGet Trusted Publishing, so no API key is stored anywhere. nuget.org trusts this
+# workflow file (publish.yml) running in the "production" environment of
+# JoaoPereira83/SmartHttpClient, and gives it a short-lived key for each release.
+# The trust policy is on nuget.org > your name > Trusted Publishing.
+
+name: Publish
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: read
+
+jobs:
+  # The same build, tests (net8.0 to net11.0), package validation against 1.0.8 and Native AOT
+  # check as every push. It also fails if the tag does not match <Version> in the project.
+  ci:
+    name: Build and test
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish to NuGet
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write   # lets NuGet/login prove to nuget.org that this workflow is running
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Log in to nuget.org (Trusted Publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: JoaoPereira   # nuget.org username (profile name), not an email address
+
+      # The .snupkg symbols package next to the .nupkg is pushed automatically.
+      - name: Push to nuget.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
